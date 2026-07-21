@@ -8,6 +8,7 @@ import {
   NAME_BOX_HEIGHT_MM,
   NAME_BOX_WIDTH_MM,
   resolveFaixaColor,
+  shouldShowCargo,
 } from '../constants';
 import { mmToPx, ptToMm, ptToPx } from '../utils/units';
 import { fitText, type MeasureFn } from '../utils/fitText';
@@ -140,12 +141,22 @@ function BadgeFace({
   const widthPx = mmToPx(BADGE_WIDTH_MM, scale);
   const heightPx = mmToPx(BADGE_HEIGHT_MM, scale);
 
-  // Cargo e empresa (menores que o nome) empilhados logo abaixo do nome.
+  // Nome, cargo e empresa dividem a área branca de 70 × 50 mm: o nome ocupa a
+  // parte superior e cargo/empresa são empilhados logo abaixo, sempre DENTRO
+  // dessa altura. O cargo só aparece para as categorias Speaker/Microsoft.
+  const cargoText = shouldShowCargo(faixaText) ? cargo.trim() : '';
+  const hasCargo = cargoText.length > 0;
+  const hasCompany = company.trim().length > 0;
   const lineBlockMm = Math.max(6, ptToMm(template.companyStyle.size) * 1.4);
-  const cargoTopMm =
-    template.nameBox.y + NAME_BOX_HEIGHT_MM + template.companyGap;
-  const cargoText = cargo.trim();
-  const companyTopMm = cargoText ? cargoTopMm + lineBlockMm : cargoTopMm;
+  const subLinesMm =
+    (hasCargo ? lineBlockMm : 0) + (hasCompany ? lineBlockMm : 0);
+  const gapMm = hasCargo || hasCompany ? template.companyGap : 0;
+  const nameHeightMm = Math.max(
+    6,
+    NAME_BOX_HEIGHT_MM - gapMm - subLinesMm,
+  );
+  const cargoTopMm = template.nameBox.y + nameHeightMm + gapMm;
+  const companyTopMm = cargoTopMm + (hasCargo ? lineBlockMm : 0);
   const faixaColor = resolveFaixaColor(faixaText, template.faixa.bgColor);
 
   return (
@@ -196,7 +207,7 @@ function BadgeFace({
         leftMm={template.nameBox.x}
         topMm={template.nameBox.y}
         widthMm={NAME_BOX_WIDTH_MM}
-        heightMm={NAME_BOX_HEIGHT_MM}
+        heightMm={nameHeightMm}
         minFontPt={8}
       />
 

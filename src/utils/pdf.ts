@@ -19,6 +19,7 @@ import {
   NAME_BOX_WIDTH_MM,
   SAFE_MARGIN_MM,
   resolveFaixaColor,
+  shouldShowCargo,
 } from '../constants';
 import { mmToPt, ptToMm } from './units';
 import { fitText, type MeasureFn } from './fitText';
@@ -164,10 +165,25 @@ function drawBadgeFace(
     });
   }
 
-  const fullName = [row.nome, row.sobrenome]
-    .map((s) => (s ?? '').trim())
-    .filter(Boolean)
-    .join(' ');
+  // Nome, cargo e empresa dividem a área branca de 70 × 50 mm: o nome ocupa a
+  // parte superior e cargo/empresa são empilhados abaixo, sempre DENTRO dela.
+  // O cargo só aparece para as categorias Speaker/Microsoft. Num crachá em
+  // branco, esses textos são omitidos (mas a faixa continua sendo desenhada).
+  const faixaText = (row.faixa?.trim() || options.defaultFaixa || '').trim();
+  const fullName = row.blank
+    ? ''
+    : [row.nome, row.sobrenome]
+        .map((s) => (s ?? '').trim())
+        .filter(Boolean)
+        .join(' ');
+  const cargo =
+    !row.blank && shouldShowCargo(faixaText) ? (row.cargo ?? '').trim() : '';
+  const company = row.blank ? '' : (row.empresa ?? '').trim();
+  const lineBlockMm = Math.max(6, ptToMm(template.companyStyle.size) * 1.4);
+  const subLinesMm =
+    (cargo ? lineBlockMm : 0) + (company ? lineBlockMm : 0);
+  const gapMm = cargo || company ? template.companyGap : 0;
+  const nameHeightMm = Math.max(6, NAME_BOX_HEIGHT_MM - gapMm - subLinesMm);
 
   if (fullName) {
     drawFittedText(
@@ -177,7 +193,7 @@ function drawBadgeFace(
         xMm: template.nameBox.x,
         yMm: template.nameBox.y,
         widthMm: NAME_BOX_WIDTH_MM,
-        heightMm: NAME_BOX_HEIGHT_MM,
+        heightMm: nameHeightMm,
       },
       template.nameStyle,
       fonts.nameFont,
@@ -186,11 +202,8 @@ function drawBadgeFace(
     );
   }
 
-  // Cargo e empresa (menores que o nome), empilhados logo abaixo do nome.
-  const cargo = (row.cargo ?? '').trim();
-  const company = (row.empresa ?? '').trim();
-  const lineBlockMm = Math.max(6, ptToMm(template.companyStyle.size) * 1.4);
-  let cursorMm = template.nameBox.y + NAME_BOX_HEIGHT_MM + template.companyGap;
+  // Cargo (apenas Speaker/Microsoft) e empresa, empilhados logo abaixo do nome.
+  let cursorMm = template.nameBox.y + nameHeightMm + gapMm;
 
   if (cargo) {
     drawFittedText(
@@ -228,7 +241,6 @@ function drawBadgeFace(
   }
 
   // Faixa de categoria (banda colorida com texto). A cor depende da categoria.
-  const faixaText = (row.faixa?.trim() || options.defaultFaixa || '').trim();
   if (template.faixa.enabled && faixaText) {
     const faixaBg = hexToRgb01(
       resolveFaixaColor(faixaText, template.faixa.bgColor),

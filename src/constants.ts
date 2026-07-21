@@ -2,12 +2,12 @@ import type { FontFamily, TemplateState } from './types';
 
 /** Dimensões finais do crachá dobrado, em milímetros (retrato). */
 export const BADGE_WIDTH_MM = 105;
-export const BADGE_HEIGHT_MM = 130;
+export const BADGE_HEIGHT_MM = 140;
 
 /**
- * Altura da folha impressa (frente + verso). O crachá é impresso em 105 × 260 mm
+ * Altura da folha impressa (frente + verso). O crachá é impresso em 105 × 280 mm
  * e dobrado ao meio (linha em BADGE_HEIGHT_MM), resultando no tamanho final
- * de 105 × 130 mm com verso.
+ * de 105 × 140 mm com verso.
  */
 export const BADGE_SHEET_HEIGHT_MM = BADGE_HEIGHT_MM * 2;
 
@@ -17,20 +17,23 @@ export const A4_HEIGHT_MM = 297;
 
 /** Dimensões fixas da área reservada ao nome, em milímetros. */
 export const NAME_BOX_WIDTH_MM = 70;
+// A área branca da arte é de 70 × 50 mm. Nome, cargo (apenas para Speaker/
+// Microsoft) e empresa são distribuídos dentro dessa altura.
 export const NAME_BOX_HEIGHT_MM = 50;
 
 /** Margem de segurança (mm) aplicada quando a impressão NÃO é "sem borda". */
 export const SAFE_MARGIN_MM = 4;
 
 /** Opções de faixa (categoria) disponíveis na aba de geração. */
-export const FAIXA_OPTIONS = ['Participante', 'Palestrante', 'Microsoft'] as const;
+export const FAIXA_OPTIONS = ['Participante', 'Speaker', 'Microsoft'] as const;
 
 /**
  * Cor de fundo da faixa por categoria (chave normalizada sem acento/caixa):
- * Palestrante → vermelho, Participante → azul, Microsoft → vermelho.
+ * Speaker → vermelho, Participante → azul, Microsoft → vermelho.
  */
 export const FAIXA_COLORS: Record<string, string> = {
   participante: '#2563eb',
+  speaker: '#dc2626',
   palestrante: '#dc2626',
   microsoft: '#dc2626',
 };
@@ -47,6 +50,20 @@ export function resolveFaixaColor(
     .trim()
     .toLowerCase();
   return FAIXA_COLORS[key] ?? fallback;
+}
+
+/** Categorias cujo crachá exibe o cargo (função) do participante. */
+const CARGO_FAIXAS = new Set(['speaker', 'palestrante', 'microsoft']);
+
+/** Indica se o cargo deve ser exibido para a categoria informada. */
+export function shouldShowCargo(faixa: string | undefined): boolean {
+  if (!faixa) return false;
+  const key = faixa
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+  return CARGO_FAIXAS.has(key);
 }
 
 /** Chave usada para persistir o template no localStorage. */

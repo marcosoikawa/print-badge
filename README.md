@@ -14,9 +14,10 @@ para impressão** — tudo no navegador, sem backend.
 - **Persistência:** o template (imagem, posições, estilos, faixa) é salvo no
   `localStorage` e reaproveitado na aba de geração.
 - **Aba 2 — Geração em lote:** upload de Excel (`.xlsx`) com colunas
-  **Nome**, **Sobrenome** e **Empresa**, seleção da **faixa** (Participante,
-  Palestrante ou Microsoft), prévia dos dados em tabela e geração de um
-  **único PDF com uma página por pessoa**.
+  **Nome**, **Sobrenome**, **Cargo** e **Empresa**, seleção da **faixa**
+  (Participante, Speaker ou Microsoft), prévia dos dados em tabela e geração
+  de um **único PDF com uma página por pessoa**. O cargo aparece apenas para
+  Speaker e Microsoft.
 - **Impressão sem borda (full bleed):** opção para a arte ir até as bordas
   (menos corte de papel) ou manter uma pequena margem branca de segurança.
 - **Auto-ajuste de texto:** nomes longos são reduzidos e quebrados em linhas
@@ -45,11 +46,11 @@ npm run preview
 Na aba **Geração em lote**, clique em **“Baixar Excel de exemplo”** para obter
 um `.xlsx` com o cabeçalho esperado:
 
-| Nome   | Sobrenome            | Empresa              | Faixa        |
-| ------ | -------------------- | -------------------- | ------------ |
-| Ailton | de Oliveira Ferreira | Atualid              | Participante |
-| Maria  | Silva                | Oito Comunicação     | Palestrante  |
-| João   | Pereira dos Santos   | Mídias Digitais Ltda | Microsoft    |
+| Nome   | Sobrenome            | Cargo          | Empresa              | Faixa        |
+| ------ | -------------------- | -------------- | -------------------- | ------------ |
+| Ailton | de Oliveira Ferreira | Desenvolvedor  | Atualid              | Participante |
+| Maria  | Silva                | CTO            | Oito Comunicação     | Speaker      |
+| João   | Pereira dos Santos   | Cloud Advocate | Mídias Digitais Ltda | Microsoft    |
 
 Os cabeçalhos são reconhecidos sem diferenciar acentos/maiúsculas e aceitam
 variações em inglês (`Name`, `Last`, `Company`, `Role`/`Category`). A coluna

@@ -96,7 +96,7 @@ export async function parseExcel(file: File): Promise<ParseResult> {
 export function downloadSampleExcel(): void {
   const data = [
     { Nome: 'Ailton', Sobrenome: 'de Oliveira Ferreira', Cargo: 'Desenvolvedor', Empresa: 'Atualid', Faixa: 'Participante' },
-    { Nome: 'Maria', Sobrenome: 'Silva', Cargo: 'CTO', Empresa: 'Oito Comunicação', Faixa: 'Palestrante' },
+    { Nome: 'Maria', Sobrenome: 'Silva', Cargo: 'CTO', Empresa: 'Oito Comunicação', Faixa: 'Speaker' },
     { Nome: 'João', Sobrenome: 'Pereira dos Santos', Cargo: 'Cloud Advocate', Empresa: 'Microsoft', Faixa: 'Microsoft' },
   ];
   const sheet = XLSX.utils.json_to_sheet(data);

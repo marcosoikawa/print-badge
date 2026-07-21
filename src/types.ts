@@ -53,9 +53,11 @@ export interface TemplateState {
 export interface PersonRow {
   nome: string;
   sobrenome: string;
-  /** Cargo/função (exibido menor, entre o nome e a empresa). */
+  /** Cargo/função (exibido apenas para Speaker/Microsoft, abaixo do nome). */
   cargo?: string;
   empresa: string;
   /** Categoria opcional lida de uma coluna do Excel (sobrepõe a faixa padrão). */
   faixa?: string;
+  /** Crachá em branco (só a arte de fundo) para preencher à mão. */
+  blank?: boolean;
 }

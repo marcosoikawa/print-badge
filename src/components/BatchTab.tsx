@@ -18,6 +18,7 @@ export function BatchTab() {
   const [error, setError] = useState<string | null>(null);
   const [fullBleed, setFullBleed] = useState(true);
   const [defaultFaixa, setDefaultFaixa] = useState<string>(FAIXA_OPTIONS[0]);
+  const [includeBlank, setIncludeBlank] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   const hasArt = Boolean(template.imageDataUrl);
@@ -54,11 +55,26 @@ export function BatchTab() {
   }
 
   async function handleGenerate() {
-    if (rows.length === 0) return;
+    if (rows.length === 0 && !includeBlank) return;
     setGenerating(true);
     setError(null);
     try {
-      const bytes = await generateBadgesPdf(template, rows, {
+      // O crachá em branco preenche uma folha inteira com 2 cópias idênticas.
+      // Se a lista tiver número ímpar de pessoas, completa a última folha com
+      // uma cópia em branco para que o par em branco comece numa nova folha.
+      const blankRow: PersonRow = {
+        nome: '',
+        sobrenome: '',
+        empresa: '',
+        faixa: defaultFaixa,
+        blank: true,
+      };
+      let rowsToPrint: PersonRow[] = rows;
+      if (includeBlank) {
+        const pad = rows.length % 2 === 1 ? [blankRow] : [];
+        rowsToPrint = [...rows, ...pad, blankRow, blankRow];
+      }
+      const bytes = await generateBadgesPdf(template, rowsToPrint, {
         fullBleed,
         defaultFaixa,
       });
@@ -66,7 +82,7 @@ export function BatchTab() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `crachas-a4-${rows.length}${fullBleed ? '-semborda' : ''}.pdf`;
+      link.download = `crachas-a4-${rowsToPrint.length}${fullBleed ? '-semborda' : ''}.pdf`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -94,7 +110,8 @@ export function BatchTab() {
             Envie um arquivo <code>.xlsx</code> com as colunas{' '}
             <strong>Nome</strong>, <strong>Sobrenome</strong>,{' '}
             <strong>Cargo</strong>, <strong>Empresa</strong> e{' '}
-            <strong>Faixa</strong>.
+            <strong>Faixa</strong>. O cargo aparece apenas para{' '}
+            <strong>Speaker</strong> e <strong>Microsoft</strong>.
           </p>
           <input
             ref={fileInputRef}
@@ -127,7 +144,7 @@ export function BatchTab() {
           <p className="hint">
             Aplicada a todos os crachás, salvo se a planilha tiver uma coluna{' '}
             <strong>Faixa</strong> (que sobrepõe por pessoa). A cor é automática
-            por categoria: <strong>Palestrante</strong> e{' '}
+            por categoria: <strong>Speaker</strong> e{' '}
             <strong>Microsoft</strong> em vermelho,{' '}
             <strong>Participante</strong> em azul.
           </p>
@@ -161,15 +178,30 @@ export function BatchTab() {
             Ativado: a arte vai até as bordas (menos corte de papel). Desativado:
             adiciona uma pequena margem branca de segurança.
           </p>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={includeBlank}
+              onChange={(e) => setIncludeBlank(e.target.checked)}
+            />
+            Incluir uma folha de crachás em branco (só a arte, para preencher à mão)
+          </label>
+          <p className="hint">
+            Adiciona ao final do PDF uma folha com <strong>2 crachás iguais</strong>
+            {' '}em branco — sem nome, cargo ou empresa, apenas o fundo e a{' '}
+            <strong>faixa padrão</strong> selecionada acima — para preencher à mão.
+          </p>
         </fieldset>
 
         <button
           type="button"
           className="btn-primary"
-          disabled={rows.length === 0 || generating}
+          disabled={(rows.length === 0 && !includeBlank) || generating}
           onClick={handleGenerate}
         >
-          {generating ? 'Gerando…' : `Gerar PDF (${rows.length})`}
+          {generating
+            ? 'Gerando…'
+            : `Gerar PDF (${rows.length}${includeBlank ? ' + folha em branco' : ''})`}
         </button>
       </div>
 

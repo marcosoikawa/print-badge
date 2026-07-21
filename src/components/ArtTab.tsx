@@ -100,7 +100,7 @@ export function ArtTab() {
   const [previewName, setPreviewName] = useState('Ailton de Oliveira Ferreira');
   const [previewCargo, setPreviewCargo] = useState('Desenvolvedor');
   const [previewCompany, setPreviewCompany] = useState('Atualid');
-  const [previewFaixa, setPreviewFaixa] = useState('Participante');
+  const [previewFaixa, setPreviewFaixa] = useState('Speaker');
 
   function handleImageFile(file: File | undefined) {
     setError(null);
@@ -238,7 +238,7 @@ export function ArtTab() {
           <legend>Faixa de categoria</legend>
           <p className="hint">
             Banda horizontal (ex.: Participante). O texto é escolhido na aba
-            “Geração em lote”. A cor é automática por categoria (Palestrante e
+            “Geração em lote”. A cor é automática por categoria (Speaker e
             Microsoft = vermelho, Participante = azul); a cor abaixo é usada
             apenas como fallback para categorias não reconhecidas.
           </p>
