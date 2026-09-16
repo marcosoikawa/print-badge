@@ -1,4 +1,5 @@
 import type { FontFamily, TemplateState } from './types';
+import defaultBadgeImageUrl from './assets/ai-insights-build-2026.png';
 
 /** Dimensões finais do crachá dobrado, em milímetros (retrato). */
 export const BADGE_WIDTH_MM = 105;
@@ -17,6 +18,7 @@ export const A4_HEIGHT_MM = 297;
 
 /** Dimensões fixas da área reservada ao nome, em milímetros. */
 export const NAME_BOX_WIDTH_MM = 70;
+export const COMPANY_TEXT_SIDE_MARGIN_MM = 2;
 // A área branca da arte é de 70 × 50 mm. Nome, cargo (apenas para Speaker/
 // Microsoft) e empresa são distribuídos dentro dessa altura.
 export const NAME_BOX_HEIGHT_MM = 50;
@@ -67,7 +69,7 @@ export function shouldShowCargo(faixa: string | undefined): boolean {
 }
 
 /** Chave usada para persistir o template no localStorage. */
-export const STORAGE_KEY = 'print-badge:template:v2';
+export const STORAGE_KEY = 'print-badge:template:v5';
 
 /** Mapa de família de fonte para pilha de fontes CSS (pré-visualização). */
 export const FONT_CSS: Record<FontFamily, string> = {
@@ -78,17 +80,17 @@ export const FONT_CSS: Record<FontFamily, string> = {
 
 /** Template inicial usado na primeira execução. */
 export const DEFAULT_TEMPLATE: TemplateState = {
-  imageDataUrl: null,
-  imageType: null,
+  imageDataUrl: defaultBadgeImageUrl,
+  imageType: 'png',
   // Centraliza a área do nome horizontalmente e a posiciona um pouco abaixo do meio.
   nameBox: {
     x: (BADGE_WIDTH_MM - NAME_BOX_WIDTH_MM) / 2,
-    y: 45,
+    y: 48,
   },
   nameStyle: {
     family: 'Helvetica',
     bold: true,
-    size: 28,
+    size: 16,
     color: '#111111',
     align: 'center',
   },

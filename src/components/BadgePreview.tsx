@@ -4,6 +4,7 @@ import {
   BADGE_HEIGHT_MM,
   BADGE_SHEET_HEIGHT_MM,
   BADGE_WIDTH_MM,
+  COMPANY_TEXT_SIDE_MARGIN_MM,
   FONT_CSS,
   NAME_BOX_HEIGHT_MM,
   NAME_BOX_WIDTH_MM,
@@ -216,9 +217,9 @@ function BadgeFace({
           text={cargoText}
           style={template.companyStyle}
           scale={scale}
-          leftMm={template.nameBox.x}
+          leftMm={template.nameBox.x + COMPANY_TEXT_SIDE_MARGIN_MM}
           topMm={cargoTopMm}
-          widthMm={NAME_BOX_WIDTH_MM}
+          widthMm={NAME_BOX_WIDTH_MM - 2 * COMPANY_TEXT_SIDE_MARGIN_MM}
           heightMm={lineBlockMm}
           minFontPt={7}
         />
@@ -229,9 +230,9 @@ function BadgeFace({
           text={company}
           style={template.companyStyle}
           scale={scale}
-          leftMm={template.nameBox.x}
+          leftMm={template.nameBox.x + COMPANY_TEXT_SIDE_MARGIN_MM}
           topMm={companyTopMm}
-          widthMm={NAME_BOX_WIDTH_MM}
+          widthMm={NAME_BOX_WIDTH_MM - 2 * COMPANY_TEXT_SIDE_MARGIN_MM}
           heightMm={lineBlockMm}
           minFontPt={7}
         />

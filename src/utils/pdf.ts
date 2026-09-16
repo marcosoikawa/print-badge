@@ -15,6 +15,7 @@ import {
   BADGE_HEIGHT_MM,
   BADGE_SHEET_HEIGHT_MM,
   BADGE_WIDTH_MM,
+  COMPANY_TEXT_SIDE_MARGIN_MM,
   NAME_BOX_HEIGHT_MM,
   NAME_BOX_WIDTH_MM,
   SAFE_MARGIN_MM,
@@ -25,9 +26,17 @@ import { mmToPt, ptToMm } from './units';
 import { fitText, type MeasureFn } from './fitText';
 import { hexToRgb01 } from './color';
 
-/** Converte um Data URL em Uint8Array de bytes. */
-function dataUrlToBytes(dataUrl: string): Uint8Array {
-  const base64 = dataUrl.split(',')[1] ?? '';
+/** Carrega bytes de uma imagem enviada pelo usuário ou empacotada pelo Vite. */
+async function imageSourceToBytes(source: string): Promise<Uint8Array> {
+  if (!source.startsWith('data:')) {
+    const response = await fetch(source);
+    if (!response.ok) {
+      throw new Error(`Não foi possível carregar a arte (${response.status}).`);
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  const base64 = source.split(',')[1] ?? '';
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {
@@ -210,9 +219,9 @@ function drawBadgeFace(
       page,
       cargo,
       {
-        xMm: template.nameBox.x,
+        xMm: template.nameBox.x + COMPANY_TEXT_SIDE_MARGIN_MM,
         yMm: cursorMm,
-        widthMm: NAME_BOX_WIDTH_MM,
+        widthMm: NAME_BOX_WIDTH_MM - 2 * COMPANY_TEXT_SIDE_MARGIN_MM,
         heightMm: lineBlockMm,
       },
       template.companyStyle,
@@ -228,9 +237,9 @@ function drawBadgeFace(
       page,
       company,
       {
-        xMm: template.nameBox.x,
+        xMm: template.nameBox.x + COMPANY_TEXT_SIDE_MARGIN_MM,
         yMm: cursorMm,
-        widthMm: NAME_BOX_WIDTH_MM,
+        widthMm: NAME_BOX_WIDTH_MM - 2 * COMPANY_TEXT_SIDE_MARGIN_MM,
         heightMm: lineBlockMm,
       },
       template.companyStyle,
@@ -367,7 +376,7 @@ export async function generateBadgesPdf(
   // A imagem de fundo e as fontes são incorporadas uma única vez.
   let image: PDFImage | undefined;
   if (template.imageDataUrl) {
-    const bytes = dataUrlToBytes(template.imageDataUrl);
+    const bytes = await imageSourceToBytes(template.imageDataUrl);
     image =
       template.imageType === 'png'
         ? await faceDoc.embedPng(bytes)
